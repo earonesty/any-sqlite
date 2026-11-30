@@ -55,15 +55,23 @@ try {
                     selected = 'quick';
                     return { open: () => ({}) };
                 }
+                if (name === 'react-native-nitro-sqlite') {
+                    selected = 'nitro';
+                    return { open: () => ({}) };
+                }
                 return originalLoad.call(this, name, ...args);
             };
             require('any-sqlite/lib/expo-sqlite').open('app.db');
             assert.equal(selected, 'expo');
             require('any-sqlite/lib/react-native-quick-sqlite').open('app.db');
             assert.equal(selected, 'quick');
-            require('any-sqlite/lib/choose.android').open('app.db');
-            require('any-sqlite/lib/choose.ios').open('app.db');
-            for (const entry of ['expo-sqlite', 'react-native-quick-sqlite', 'react-native']) {
+            const nitro = require('any-sqlite/lib/react-native-nitro-sqlite');
+            nitro.open('app.db');
+            assert.equal(selected, 'nitro');
+            for (const entry of ['choose.android', 'choose.ios']) {
+                assert.equal(require('any-sqlite/lib/' + entry).open, nitro.open);
+            }
+            for (const entry of ['expo-sqlite', 'react-native-quick-sqlite', 'react-native-nitro-sqlite', 'react-native']) {
                 const declaration = require.resolve('any-sqlite/lib/' + entry + '.d.ts');
                 assert.match(fs.readFileSync(declaration, 'utf8'), /Database/);
             }
